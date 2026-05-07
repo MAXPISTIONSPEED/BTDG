@@ -1,1 +1,42 @@
-local path = game.Workspace("ParentFunction")
+-- Place this script inside the NPC model
+local PathfindingService = game:GetService("PathfindingService")
+
+local npc = script.Parent
+local humanoid = npc:WaitForChild("Humanoid")
+local rootPart = npc:WaitForChild("HumanoidRootPart")
+
+-- Target position
+local targetPosition = Vector3.new(0, 0, 50) -- Change to your target's position
+
+local function getPath(destination)
+	local path = PathfindingService:CreatePath({
+		AgentRadius = 2,
+		AgentHeight = 5,
+		AgentCanJump = true,
+		WaypointSpacing = 4
+	})
+	
+	path:ComputeAsync(rootPart.Position, destination)
+	return path
+end
+
+local function walkTo(destination)
+	local path = getPath(destination)
+	
+	if path.Status == Enum.PathStatus.Success then
+		local waypoints = path:GetWaypoints()
+		
+		for _, waypoint in pairs(waypoints) do
+			if waypoint.Action == Enum.PathWaypointAction.Jump then
+				humanoid.Jump = true
+			end
+			
+			humanoid:MoveTo(waypoint.Position)
+			humanoid.MoveToFinished:Wait()
+		end
+	else
+		warn("Path not found")
+	end
+end
+
+walkTo(targetPosition)
